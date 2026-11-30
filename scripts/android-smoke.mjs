@@ -19,6 +19,7 @@ const dumpUi = () => {
 const waitForUi = async (description, predicate, timeout = 60_000) => {
   const deadline = Date.now() + timeout;
   let lastError;
+  let lastXml;
 
   while (Date.now() < deadline) {
     try {
@@ -26,12 +27,19 @@ const waitForUi = async (description, predicate, timeout = 60_000) => {
       if (predicate(xml)) {
         return xml;
       }
+      lastXml = xml;
       lastError = new Error(`UI does not yet contain ${description}`);
     } catch (error) {
       lastError = error;
     }
     await delay(2_000);
   }
+
+  console.error(`Last UI dump:\n${lastXml ?? 'none captured'}`);
+  console.error(`Crash log:\n${runAdb(['logcat', '-d', '-b', 'crash'])}`);
+  console.error(
+    `Recent warnings and errors:\n${runAdb(['logcat', '-d', '-t', '500', '*:W'])}`
+  );
 
   throw new Error(
     `Timed out waiting for ${description}: ${

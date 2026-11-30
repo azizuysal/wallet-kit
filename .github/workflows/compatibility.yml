@@ -370,7 +370,7 @@ jobs:
           cd "$APP_DIR"
           corepack enable
           corepack prepare yarn@4.18.0 --activate
-          yarn install
+          YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
           yarn install --immutable
           yarn configure --force --platforms "$PLATFORM"
           cd "$GITHUB_WORKSPACE"
