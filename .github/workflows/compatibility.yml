@@ -59,7 +59,7 @@ jobs:
           node -e "const fs=require('fs'); const result=JSON.parse(fs.readFileSync(process.argv[1],'utf8'))[0]; fs.copyFileSync(result.filename, process.argv[2] + '/' + result.filename);" "$RUNNER_TEMP/npm-pack.json" "$RUNNER_TEMP"
 
       - name: Upload package tarball
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wallet-kit-package
           path: ${{ runner.temp }}/*.tgz
@@ -92,7 +92,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Download package tarball
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: wallet-kit-package
           path: ${{ runner.temp }}/wallet-kit-package
@@ -178,7 +178,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Download package tarball
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: wallet-kit-package
           path: ${{ runner.temp }}/wallet-kit-package
@@ -234,7 +234,7 @@ jobs:
           ruby-version: '3.3'
 
       - name: Download package tarball
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: wallet-kit-package
           path: ${{ runner.temp }}/wallet-kit-package
@@ -351,7 +351,7 @@ jobs:
           ruby-version: '3.3'
 
       - name: Download package tarball
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: wallet-kit-package
           path: ${{ runner.temp }}/wallet-kit-package
