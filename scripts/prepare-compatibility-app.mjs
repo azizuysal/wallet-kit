@@ -32,6 +32,7 @@ for (const name of required) {
 const appDirectory = path.resolve(options.get('app'));
 const tarball = path.resolve(options.get('tarball'));
 const reactNativeVersion = options.get('react-native');
+const reactNativeMinor = Number(reactNativeVersion.split('.')[1]);
 const reactVersion = options.get('react');
 const architecture = options.get('architecture');
 const includeNativeTests = options.get('native-tests') === 'true';
@@ -69,6 +70,11 @@ packageJson.devDependencies = {
   'react-native-test-app': '5.4.16',
 };
 delete packageJson.devDependencies['react-native-builder-bob'];
+if (reactNativeMinor >= 89) {
+  packageJson.devDependencies['@react-native-community/cli'] = '21.1.2';
+  packageJson.devDependencies['@react-native/community-cli-plugin'] =
+    reactNativeVersion;
+}
 if (useAgp9Fixture) {
   delete packageJson.dependencies['react-native-safe-area-context'];
   delete packageJson.devDependencies['react-native-fs'];
@@ -128,8 +134,7 @@ const gradlePropertiesPath = path.join(
 );
 let properties = readOptionalFile(gradlePropertiesPath);
 if (properties !== undefined) {
-  const useNewArchitecture =
-    architecture === 'new' || Number(reactNativeVersion.split('.')[1]) >= 82;
+  const useNewArchitecture = architecture === 'new' || reactNativeMinor >= 82;
   const setting = `newArchEnabled=${useNewArchitecture}`;
   properties = /^newArchEnabled=.*$/m.test(properties)
     ? properties.replace(/^newArchEnabled=.*$/m, setting)

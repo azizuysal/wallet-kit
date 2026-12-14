@@ -364,7 +364,7 @@ jobs:
           REACT_NATIVE_VERSION=$(npm view react-native@next version)
           REACT_VERSION=$(npm view react-native@next peerDependencies.react)
           mkdir -p "$APP_DIR"
-          rsync -a --exclude android --exclude ios --exclude node_modules --exclude dist example/ "$APP_DIR/"
+          rsync -a --exclude /android --exclude /ios --exclude /node_modules --exclude /dist example/ "$APP_DIR/"
           TARBALL=$(find "$RUNNER_TEMP/wallet-kit-package" -maxdepth 1 -name '*.tgz' -print -quit)
           node scripts/prepare-compatibility-app.mjs --app "$APP_DIR" --tarball "$TARBALL" --react-native "$REACT_NATIVE_VERSION" --react "$REACT_VERSION" --architecture new --native-tests false
           cd "$APP_DIR"
@@ -372,6 +372,7 @@ jobs:
           corepack prepare yarn@4.18.0 --activate
           YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
           yarn install --immutable
+          yarn build:"$PLATFORM"
           yarn configure --force --platforms "$PLATFORM"
           cd "$GITHUB_WORKSPACE"
           node scripts/prepare-compatibility-app.mjs --app "$APP_DIR" --tarball "$TARBALL" --react-native "$REACT_NATIVE_VERSION" --react "$REACT_VERSION" --architecture new --native-tests false
