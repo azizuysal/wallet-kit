@@ -16,6 +16,12 @@ const dumpUi = () => {
   return runAdb(['exec-out', 'cat', remoteUiPath]);
 };
 
+const tapCenter = ([, left, top, right, bottom]) => {
+  const x = Math.round((Number(left) + Number(right)) / 2);
+  const y = Math.round((Number(top) + Number(bottom)) / 2);
+  runAdb(['shell', 'input', 'tap', String(x), String(y)]);
+};
+
 const waitForUi = async (description, predicate, timeout = 60_000) => {
   const deadline = Date.now() + timeout;
   let lastError;
@@ -24,7 +30,14 @@ const waitForUi = async (description, predicate, timeout = 60_000) => {
   while (Date.now() < deadline) {
     try {
       const xml = dumpUi();
-      if (predicate(xml)) {
+      const launcherWait =
+        xml.includes(`text="Quickstep isn't responding"`) &&
+        xml.match(
+          /resource-id="android:id\/aerr_wait"[^>]*package="android"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/
+        );
+      if (launcherWait) {
+        tapCenter(launcherWait);
+      } else if (predicate(xml)) {
         return xml;
       }
       lastXml = xml;
@@ -64,13 +77,7 @@ if (!buttonBounds) {
   throw new Error('Could not determine the native wallet button bounds');
 }
 
-const tapX = Math.round(
-  (Number(buttonBounds[1]) + Number(buttonBounds[3])) / 2
-);
-const tapY = Math.round(
-  (Number(buttonBounds[2]) + Number(buttonBounds[4])) / 2
-);
-runAdb(['shell', 'input', 'tap', String(tapX), String(tapY)]);
+tapCenter(buttonBounds);
 
 await waitForUi(
   'the button press result',

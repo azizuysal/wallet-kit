@@ -105,6 +105,28 @@ describe('compatibility app preparation', () => {
       rn
     );
     expect(packageJson.devDependencies['react-native-test-app']).toBe('5.4.16');
+    expect(packageJson.devDependencies['@react-native-community/cli']).toBe(
+      '20.2.0'
+    );
+  });
+
+  it('registers native platforms and bundling for the React Native 0.89 preview', () => {
+    const rn = '0.89.0-rc.5';
+    const result = runPrepare(appDirectory, tarball, [
+      '--react-native',
+      rn,
+      '--react',
+      '^19.3.0',
+      '--architecture',
+      'new',
+    ]);
+
+    expect(result.status).toBe(0);
+    const { devDependencies } = JSON.parse(
+      fs.readFileSync(path.join(appDirectory, 'package.json'), 'utf8')
+    );
+    expect(devDependencies['@react-native-community/cli']).toMatch(/^21\./);
+    expect(devDependencies['@react-native/community-cli-plugin']).toBe(rn);
   });
 
   it('updates generated Android and iOS projects', () => {
