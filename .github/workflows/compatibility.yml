@@ -261,7 +261,9 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           node scripts/prepare-compatibility-app.mjs --app "$APP_DIR" --tarball "$TARBALL" --react-native "$REACT_NATIVE_VERSION" --react "$REACT_VERSION" --architecture "$ARCHITECTURE" --native-tests "$NATIVE_TESTS"
           cd "$APP_DIR"
-          BUNDLE_FROZEN=true bundle install --jobs 4
+          # Finish Git maintenance before Bundler clones its local cache.
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=maintenance.autoDetach GIT_CONFIG_VALUE_0=false \
+            BUNDLE_FROZEN=true bundle install --jobs 4
           bundle exec pod install --project-directory=ios
 
       - name: Build iOS Debug
@@ -388,6 +390,8 @@ jobs:
           APP_DIR: ${{ runner.temp }}/wallet-kit-next-ios
         run: |
           cd "$APP_DIR"
-          BUNDLE_FROZEN=true bundle install --jobs 4
+          # Finish Git maintenance before Bundler clones its local cache.
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=maintenance.autoDetach GIT_CONFIG_VALUE_0=false \
+            BUNDLE_FROZEN=true bundle install --jobs 4
           bundle exec pod install --project-directory=ios
           xcodebuild -workspace "$APP_DIR/ios/WalletKitExample.xcworkspace" -scheme ReactTestApp -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

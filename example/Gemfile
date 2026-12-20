@@ -1,7 +1,11 @@
 source 'https://rubygems.org'
 
-ruby ">= 2.6.10"
+ruby '>= 3.2'
 
-# Exclude CocoaPods releases that break React Native builds.
-gem 'cocoapods', '>= 1.13', '!= 1.15.0', '!= 1.15.1'
-gem 'activesupport', '>= 7.2.3.1', '< 8'
+gem 'cocoapods', '~> 1.17.0'
+# CocoaPods Core 1.17.0 on RubyGems excludes the patched ActiveSupport release.
+gem 'cocoapods-core', git: 'https://github.com/CocoaPods/Core.git',
+                      ref: 'b026f6c820bab79a83536907145317fc7e1b473d'
+gem 'activesupport', '>= 8.0.5.2', '< 8.1'
+# React Native Test App uses JSON.fast_generate, removed in json 3.
+gem 'json', '~> 2.21.2'
